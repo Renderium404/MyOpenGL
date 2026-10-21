@@ -31,6 +31,10 @@ endfunction()
 add_sandbox_test(TestCameraViewer
     TestCameraViewer.cpp
 )
+add_sandbox_test( transparency_test.cpp
+my_opengl_transparency_window_test.cpp
+
+)
 
 # Billboard Label 测试。
 add_sandbox_test(TestBillboardLabel

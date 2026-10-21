@@ -655,10 +655,21 @@ bool OpenGLViewerWidget::drawItems(Renderer& renderer,
                                    const RenderContext& context,
                                    const std::vector<const Light*>& lights)
 {
-    const int itemCount = static_cast<int>(itemManager.count());
+    struct PartEntry
+    {
+        PartEntry() : item(0), part(0){}
+        const RenderItem* item;
+        const RenderPart* part;
+    };
 
-    /// 第一阶段：绘制全部 Item 的 World Space RenderPart。
-    /// 必须先把所有实体 Part 画完，避免后续 Item Geometry 覆盖 Screen Label。
+    const int itemCount = static_cast<int>(itemManager.count());
+    std::vector<PartEntry> opaqueParts;
+    std::vector<PartEntry> transparentParts;
+
+    /// 第一阶段：收集普通 Part。
+    ///
+    /// Opaque 保持原 Item / Part 顺序。
+    /// Transparent 不再做 CPU 前后排序，而是统一进入 Weighted Blended OIT。
     for (int itemIndex = 0; itemIndex < itemCount; ++itemIndex)
     {
         const RenderItem* item = itemManager.itemAt(itemIndex);
@@ -670,26 +681,117 @@ bool OpenGLViewerWidget::drawItems(Renderer& renderer,
             return false;
         }
 
-        if (!item->drawParts(renderer, context, lights))
+        if (!item->isVisible()) continue;
+
+        for (int partIndex = 0; partIndex < item->partCount(); ++partIndex)
         {
-            qWarning() << "OpenGLViewerWidget drawItems failed while drawing Item Parts:"
-                       << item->name();
+            const RenderPart* part = item->partAt(partIndex);
+
+            if (part == 0)
+            {
+                qWarning() << "OpenGLViewerWidget drawItems failed: null RenderPart:"
+                           << "Item=" << item->name()
+                           << "Index=" << partIndex;
+                return false;
+            }
+
+            if (part->geometry() == 0) continue;
+
+            PartEntry entry;
+            entry.item = item;
+            entry.part = part;
+
+            if (part->isTransparent(*item))
+                transparentParts.push_back(entry);
+            else
+                opaqueParts.push_back(entry);
+        }
+    }
+
+    /// 第二阶段：先绘制全部不透明 Part。
+    for (std::size_t index = 0; index < opaqueParts.size(); ++index)
+    {
+        const PartEntry& entry = opaqueParts[index];
+
+        if (!entry.part->draw(renderer, *entry.item, context, lights))
+        {
+            qWarning() << "OpenGLViewerWidget drawItems failed while drawing opaque RenderPart:"
+                       << "Item=" << entry.item->name()
+                       << "PartId=" << static_cast<qulonglong>(entry.part->id());
             return false;
         }
     }
 
-    /// 第二阶段：绘制全部 Item 的持久化 Screen Label。
-    /// Label 仍保留独立阶段；Label 的具体 Blend / Lighting / Pixel 规则由 RenderLabel::draw() 决定。
+    /// 第三阶段：Weighted Blended OIT。
+    ///
+    /// OpenGL 3.3 下采用两个透明 Geometry Pass：
+    /// 1. Accumulation：加法累积颜色和权重；
+    /// 2. Revealage：乘法累积透过率；
+    /// 最后一次全屏 Composite 合成回主 Framebuffer。
+    if (!transparentParts.empty())
+    {
+        if (!renderer.beginWeightedOIT(context))
+        {
+            /// OIT 初始化失败时保留普通 Alpha Blend 兜底，不影响基本显示。
+            for (std::size_t index = 0; index < transparentParts.size(); ++index)
+            {
+                const PartEntry& entry = transparentParts[index];
+
+                if (!entry.part->draw(renderer, *entry.item, context, lights))
+                    return false;
+            }
+        }
+        else
+        {
+            if (!renderer.beginWeightedOITAccumulation())
+            {
+                renderer.cancelWeightedOIT();
+                return false;
+            }
+
+            for (std::size_t index = 0; index < transparentParts.size(); ++index)
+            {
+                const PartEntry& entry = transparentParts[index];
+
+                if (!entry.part->draw(renderer, *entry.item, context, lights))
+                {
+                    renderer.cancelWeightedOIT();
+                    return false;
+                }
+            }
+
+            if (!renderer.beginWeightedOITRevealage())
+            {
+                renderer.cancelWeightedOIT();
+                return false;
+            }
+
+            for (std::size_t index = 0; index < transparentParts.size(); ++index)
+            {
+                const PartEntry& entry = transparentParts[index];
+
+                if (!entry.part->draw(renderer, *entry.item, context, lights))
+                {
+                    renderer.cancelWeightedOIT();
+                    return false;
+                }
+            }
+
+            if (!renderer.compositeWeightedOIT())
+            {
+                renderer.cancelWeightedOIT();
+                return false;
+            }
+        }
+    }
+
+    /// 第四阶段：绘制全部持久化 Screen Label。
     for (int itemIndex = 0; itemIndex < itemCount; ++itemIndex)
     {
         const RenderItem* item = itemManager.itemAt(itemIndex);
 
         if (item == 0)
-        {
-            qWarning() << "OpenGLViewerWidget drawItems failed: null RenderItem:"
-                       << "Index=" << itemIndex;
             return false;
-        }
 
         if (!item->drawLabels(renderer, context, lights))
         {
