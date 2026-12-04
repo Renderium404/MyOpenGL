@@ -47,3 +47,28 @@ add_sandbox_test(TestRenderer
     RendererSandboxWidget.cpp
     RendererSandboxWidget.h
 )
+
+# ============================================================
+# MyRender 新渲染框架测试
+# ============================================================
+
+add_executable(SandBox_TestMyRender
+    TestMyRender.cpp
+    MyRenderSandboxWidget.cpp
+    MyRenderSandboxWidget.h
+)
+
+target_link_libraries(SandBox_TestMyRender
+    PRIVATE
+    MyRender
+    Qt5::Widgets
+)
+# 指定着色器源文件目录
+target_compile_definitions(SandBox_TestMyRender
+    PRIVATE
+    MYRENDER_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../MyRender/Renderer/Shaders"
+)
+set_target_properties(SandBox_TestMyRender
+    PROPERTIES
+    OUTPUT_NAME "TestMyRender"
+)
