@@ -28,9 +28,9 @@ function(add_sandbox_test SANDBOX_NAME)
 endfunction()
 
 # Camera / Viewer 测试。
-add_sandbox_test(TestCameraViewer
-    TestCameraViewer.cpp
-)
+# add_sandbox_test(TestCameraViewer
+#     TestCameraViewer.cpp
+# )
 add_sandbox_test( transparency_test.cpp
 my_opengl_transparency_window_test.cpp
 
@@ -68,6 +68,7 @@ target_compile_definitions(SandBox_TestMyRender
     PRIVATE
     MYRENDER_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../MyRender/Renderer/Shaders"
 )
+
 set_target_properties(SandBox_TestMyRender
     PROPERTIES
     OUTPUT_NAME "TestMyRender"
