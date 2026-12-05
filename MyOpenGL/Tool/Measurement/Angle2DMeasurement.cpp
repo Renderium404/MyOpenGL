@@ -399,7 +399,7 @@ bool Angle2DMeasurement::commitResult(OpenGLViewerWidget* viewer, const Measurem
     if (firstVector.lengthSquared() <= 1.0e-12f || endVector.lengthSquared() <= 1.0e-12f)
         return false;
 
-    RenderItem* item = viewer->measurementItemManager().createItem("MeasurementAngle2DResult");
+    RenderItem* item = viewer->toolItemManager().createItem("MeasurementAngle2DResult");
 
     if (item == 0)
         return false;
@@ -421,17 +421,18 @@ bool Angle2DMeasurement::commitResult(OpenGLViewerWidget* viewer, const Measurem
         QVector3D(endVector.x(), endVector.y(), 0.0f)
     };
 
-    BufferGeometry* lineGeometry = SimpleModeling::createLines("MeasurementAngle2DLine", linePoints, geometryColor, lineWidth());
+    BufferGeometry* lineGeometry = SimpleModeling::createLines("MeasurementAngle2DLine", linePoints, geometryColor);
 
     if (lineGeometry != 0 && viewer->resourceManager().adopt(lineGeometry) != InvalidResourceId)
     {
-        RenderPart* linePart = viewer->measurementItemManager().createPart();
+        RenderPart* linePart = viewer->toolItemManager().createPart();
         item->addPart(linePart);
         if (linePart != 0)
         {
             linePart->setGeometry(lineGeometry);
             linePart->setAnchor3D(m_planeOrigin);
             linePart->setAnchor2D(vertexScene);
+            linePart->setLineWidth(lineWidth());
             linePart->setFollowCamera(true);
             linePart->setPixelScale(false);
         }
@@ -459,7 +460,7 @@ bool Angle2DMeasurement::commitResult(OpenGLViewerWidget* viewer, const Measurem
 
     if (arcGeometry != 0 && viewer->resourceManager().adopt(arcGeometry) != InvalidResourceId)
     {
-        RenderPart* arcPart = viewer->measurementItemManager().createPart();
+        RenderPart* arcPart = viewer->toolItemManager().createPart();
         item->addPart(arcPart);
         if (arcPart != 0)
         {

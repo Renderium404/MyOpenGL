@@ -62,6 +62,10 @@ bool MeasurementTool::setLineWidth(float width)
     m_lineWidth = width;
     return true;
 }
+bool MeasurementTool::isFinished() const
+{
+    return m_state == MeasurementState::Finished;
+}
 RenderLabel* MeasurementTool::createPersistentLabel(OpenGLViewerWidget* viewer, RenderItem* item, const QVector3D& anchor3D, const QVector2D& anchor2D, const QPointF& pixelOffset, const QString& text)
 {
     if (viewer == 0 || item == 0 || text.isEmpty())
@@ -69,7 +73,7 @@ RenderLabel* MeasurementTool::createPersistentLabel(OpenGLViewerWidget* viewer, 
 
     const int textPixelSize = 16; // 测量标签默认字号。
 
-    RenderLabel* label = viewer->measurementItemManager().createTextLabel(viewer->resourceManager(), viewer->materialManager(), text, textPixelSize);
+    RenderLabel* label = viewer->toolItemManager().createTextLabel(viewer->resourceManager(), viewer->materialManager(), text, textPixelSize);
     item->addLabel(label);
     if (label == 0)
         return 0;

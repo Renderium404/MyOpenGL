@@ -1165,35 +1165,35 @@ private:
 
         connect(navigationButton, &QPushButton::clicked, this, [this]()
         {
-            m_viewer->setMeasurementTool(0);
+            m_viewer->setActiveTool(0);
             m_viewer->setFocus();
         });
 
         connect(length2DButton, &QPushButton::clicked, this, [this]()
         {
             m_length2DMeasurement.reset();
-            m_viewer->setMeasurementTool(&m_length2DMeasurement);
+            m_viewer->setActiveTool(&m_length2DMeasurement);
             m_viewer->setFocus();
         });
 
         connect(length3DButton, &QPushButton::clicked, this, [this]()
         {
             m_length3DMeasurement.reset();
-            m_viewer->setMeasurementTool(&m_length3DMeasurement);
+            m_viewer->setActiveTool(&m_length3DMeasurement);
             m_viewer->setFocus();
         });
 
         connect(angle2DButton, &QPushButton::clicked, this, [this]()
         {
             m_angle2DMeasurement.reset();
-            m_viewer->setMeasurementTool(&m_angle2DMeasurement);
+            m_viewer->setActiveTool(&m_angle2DMeasurement);
             m_viewer->setFocus();
         });
 
         connect(angle3DButton, &QPushButton::clicked, this, [this]()
         {
             m_angle3DMeasurement.reset();
-            m_viewer->setMeasurementTool(&m_angle3DMeasurement);
+            m_viewer->setActiveTool(&m_angle3DMeasurement);
             m_viewer->setFocus();
         });
         connect(m_undoButton, &QPushButton::clicked, this, [this]()
@@ -1206,10 +1206,10 @@ private:
             m_viewer->clearMeasurementItems();
             m_viewer->setFocus();
         });
-        connect(m_viewer, &OpenGLViewerWidget::measurementFinished, this, [this,navigationButton]()
+        connect(m_viewer, &OpenGLViewerWidget::toolFinished, this, [this,navigationButton]()
         {
             navigationButton->setChecked(true);
-            m_viewer->setMeasurementTool(0);
+            m_viewer->setActiveTool(0);
             m_viewer->setFocus();
         });
         return panel;

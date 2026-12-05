@@ -221,7 +221,7 @@ void Length2DMeasurement::drawOverlay(OpenGLViewerWidget* viewer, QPainter& pain
     /// P2
     /// Length
     ///
-    /// 已经全部提交到 measurementItemManager。
+    /// 已经全部提交到 toolItemManager。
     ///
     /// QPainter 这里只保留当前鼠标位置提示。
 
@@ -438,7 +438,7 @@ bool Length2DMeasurement::commitResult(OpenGLViewerWidget* viewer, const Measure
     const QVector2D middleScene = (startScene + endScene) * 0.5f;
     const QVector2D lineVector = endScene - startScene;
 
-    RenderItem* item = viewer->measurementItemManager().createItem("MeasurementLength2DResult");
+    RenderItem* item = viewer->toolItemManager().createItem("MeasurementLength2DResult");
 
     if (item == 0)
         return false;
@@ -450,27 +450,27 @@ bool Length2DMeasurement::commitResult(OpenGLViewerWidget* viewer, const Measure
     const QVector4D& measurementColor = lineColor();
     const QVector3D geometryColor(measurementColor.x(), measurementColor.y(), measurementColor.z());
 
-    BufferGeometry* geometry = SimpleModeling::createLine("MeasurementLength2DLine", QVector3D(0.0f, 0.0f, 0.0f), QVector3D(lineVector.x(), lineVector.y(), 0.0f), geometryColor, lineWidth());
+    BufferGeometry* geometry = SimpleModeling::createLine("MeasurementLength2DLine", QVector3D(0.0f, 0.0f, 0.0f), QVector3D(lineVector.x(), lineVector.y(), 0.0f), geometryColor);
 
     if (geometry == 0)
     {
-        viewer->measurementItemManager().remove(item->id());
+        viewer->toolItemManager().remove(item->id());
         return false;
     }
 
     if (viewer->resourceManager().adopt(geometry) == InvalidResourceId)
     {
         delete geometry;
-        viewer->measurementItemManager().remove(item->id());
+        viewer->toolItemManager().remove(item->id());
         return false;
     }
 
-    RenderPart* linePart = viewer->measurementItemManager().createPart();
+    RenderPart* linePart = viewer->toolItemManager().createPart();
     item->addPart(linePart);
     if (linePart == 0)
     {
         viewer->resourceManager().remove(geometry->id());
-        viewer->measurementItemManager().remove(item->id());
+        viewer->toolItemManager().remove(item->id());
         return false;
     }
 
@@ -478,6 +478,7 @@ bool Length2DMeasurement::commitResult(OpenGLViewerWidget* viewer, const Measure
     linePart->setAnchor3D(m_planeOrigin);
     linePart->setAnchor2D(startScene);
     linePart->setFollowCamera(true);
+    linePart->setLineWidth(lineWidth());
     linePart->setPixelScale(false);
 
     const QString startText = QStringLiteral("P1=%1").arg(pointText(start));
