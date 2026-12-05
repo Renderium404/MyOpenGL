@@ -37,6 +37,7 @@ target_link_libraries(${PROJECT_NAME}
 # ============================================================
 
 add_subdirectory(MyOpenGL)
+add_subdirectory(MyRender)
 
 # ============================================================
 # 测试沙盒

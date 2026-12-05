@@ -31,6 +31,10 @@ endfunction()
 add_sandbox_test(TestCameraViewer
     TestCameraViewer.cpp
 )
+add_sandbox_test( transparency_test.cpp
+my_opengl_transparency_window_test.cpp
+
+)
 
 # Billboard Label 测试。
 add_sandbox_test(TestBillboardLabel
@@ -42,4 +46,29 @@ add_sandbox_test(TestRenderer
     TestRenderer.cpp
     RendererSandboxWidget.cpp
     RendererSandboxWidget.h
+)
+
+# ============================================================
+# MyRender 新渲染框架测试
+# ============================================================
+
+add_executable(SandBox_TestMyRender
+    TestMyRender.cpp
+    MyRenderSandboxWidget.cpp
+    MyRenderSandboxWidget.h
+)
+
+target_link_libraries(SandBox_TestMyRender
+    PRIVATE
+    MyRender
+    Qt5::Widgets
+)
+# 指定着色器源文件目录
+target_compile_definitions(SandBox_TestMyRender
+    PRIVATE
+    MYRENDER_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../MyRender/Renderer/Shaders"
+)
+set_target_properties(SandBox_TestMyRender
+    PROPERTIES
+    OUTPUT_NAME "TestMyRender"
 )
